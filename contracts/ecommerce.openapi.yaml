@@ -1,0 +1,175 @@
+openapi: 3.1.1
+info:
+  title: Contrato propuesto - Plataforma Comercial (MVP)
+  version: 0.1.0-propuesta
+  description: >
+    Contrato HTTP propuesto para VS01-VS04 (capitulo 10). Estado: BORRADOR, sin aprobar.
+    No demuestra que exista un backend HTTP ni fija el mecanismo de autenticacion
+    (ADR03 / PD06). Los limites numericos son valores de referencia (PD04).
+servers:
+  - url: https://example.invalid/api
+    description: Servidor ficticio; no hay despliegue.
+paths:
+  /productos:
+    get:
+      operationId: listarProductos
+      summary: Lista los productos publicados y su disponibilidad (OP01, VS01, CA01)
+      security: []
+      responses:
+        '200':
+          description: Lista de productos; puede ser vacia si no hay publicados.
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/lista_productos.schema.json'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+  /pedidos:
+    post:
+      operationId: registrarPedido
+      summary: Registra un pedido del cliente autenticado (OP02, VS02, CA02, CA03)
+      description: >
+        El titular se obtiene del contexto de identidad, nunca del cuerpo. La clave de
+        idempotencia es obligatoria. Con la misma clave y el mismo contenido se devuelve
+        el pedido ya registrado (200) sin crear otro.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 64
+            pattern: '^[A-Za-z0-9_-]+$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './schemas/pedido_creacion.schema.json'
+      responses:
+        '200':
+          description: Reintento con la misma clave y el mismo contenido; se devuelve el pedido existente.
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/pedido.schema.json'
+        '201':
+          description: Pedido confirmado, persistido y recuperable.
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/pedido.schema.json'
+        '400':
+          $ref: '#/components/responses/EntradaInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '409':
+          description: Stock insuficiente; no se crea pedido confirmado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './schemas/problem.schema.json'
+        '422':
+          description: Pago rechazado, o clave de idempotencia reutilizada con contenido distinto.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './schemas/problem.schema.json'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+  /pedidos/{id}:
+    get:
+      operationId: obtenerPedido
+      summary: Consulta un pedido propio (OP03, VS03, CA04)
+      description: >
+        Un pedido ajeno o inexistente produce la misma respuesta 404, de modo que no se
+        revela su existencia (propuesta; decision abierta RI06 / PD04).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^ped_[A-Za-z0-9]{8,32}$'
+      responses:
+        '200':
+          description: Pedido del titular.
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/pedido.schema.json'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          description: Pedido inexistente o no accesible para el titular (indistinguible).
+          content:
+            application/problem+json:
+              schema:
+                $ref: './schemas/problem.schema.json'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+  /graphql:
+    post:
+      operationId: consultaAgregada
+      summary: Consulta agregada de productos y pedidos propios (OP04, VS04, CA05)
+      description: >
+        Solo consultas (sin mutaciones). El esquema esta en graphql/schema.graphql.
+        Un fallo parcial se informa en `errors`; no se presenta como resultado completo.
+        El limite de complejidad queda pendiente de SP03 (RI05).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './schemas/graphql_request.schema.json'
+      responses:
+        '200':
+          description: Resultado completo, o parcial con `errors` identificados.
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/graphql_response.schema.json'
+        '400':
+          description: Consulta invalida o que excede el limite configurado; no se invocaron resolvers.
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/graphql_response.schema.json'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        PROPUESTA no implementada. El mecanismo real de identidad esta pendiente (ADR03 / PD06).
+        Lo unico que el contrato fija es que la identidad proviene de un contexto verificable.
+  responses:
+    EntradaInvalida:
+      description: Entrada que no cumple el esquema; no se escribe nada.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './schemas/problem.schema.json'
+    NoAutenticado:
+      description: Sesion ausente, invalida o expirada; el gateway rechaza antes de consultar servicios protegidos.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './schemas/problem.schema.json'
+    ServicioNoDisponible:
+      description: Dependencia no disponible; error controlado, no se presentan datos falsos ni exito injustificado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './schemas/problem.schema.json'

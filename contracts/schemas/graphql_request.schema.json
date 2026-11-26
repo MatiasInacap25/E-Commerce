@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/graphql_request.schema.json",
+  "title": "GraphQLRequest",
+  "description": "Cuerpo de POST /graphql. El limite de complejidad/profundidad no se fija aqui: queda pendiente de SP03 (RI05).",
+  "type": "object",
+  "required": ["query"],
+  "additionalProperties": false,
+  "properties": {
+    "query": { "type": "string", "minLength": 1, "maxLength": 5000 },
+    "operationName": { "type": ["string", "null"] },
+    "variables": { "type": ["object", "null"] }
+  }
+}

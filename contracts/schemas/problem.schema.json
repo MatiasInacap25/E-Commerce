@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/problem.schema.json",
+  "title": "ProblemDetails",
+  "description": "Error segun RFC 9457 (application/problem+json). Convencion propuesta. Sin trazas, SQL, secretos ni identificadores de terceros.",
+  "type": "object",
+  "required": ["type", "title", "status"],
+  "properties": {
+    "type": { "type": "string", "format": "uri" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "status": { "type": "integer", "minimum": 400, "maximum": 599 },
+    "detail": { "type": "string", "maxLength": 300 },
+    "instance": { "type": "string" }
+  },
+  "additionalProperties": false
+}

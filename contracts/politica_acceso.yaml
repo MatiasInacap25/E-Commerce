@@ -1,0 +1,20 @@
+# Politica de acceso propuesta (cap. 10.6). Sujeta a los roles reales (PD04).
+version: 0.1.0-propuesta
+estado: borrador
+operaciones:
+  - operationId: listarProductos
+    op: OP01
+    actores: [visitante, cliente]
+    regla: "Publica; no requiere identidad."
+  - operationId: registrarPedido
+    op: OP02
+    actores: [cliente]
+    regla: "Identidad valida; titular tomado del contexto confiable, nunca del cuerpo; Idempotency-Key obligatoria."
+  - operationId: obtenerPedido
+    op: OP03
+    actores: [cliente]
+    regla: "Solo el titular del pedido; ajeno e inexistente producen la misma respuesta 404."
+  - operationId: consultaAgregada
+    op: OP04
+    actores: [cliente]
+    regla: "Identidad valida; solo consultas; pedidos filtrados por titular a nivel de campo."

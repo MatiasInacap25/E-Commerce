@@ -1,0 +1,16 @@
+# Maquina de estados propuesta (cap. 10.6). Pendiente de validacion de negocio (PD04).
+version: 0.1.0-propuesta
+estado: borrador
+estados:
+  - id: confirmado
+    descripcion: "Pedido con stock reservado y pago aprobado (pago simulado en el MVP)."
+    terminal: true
+transiciones: []   # EX04: sin cambios de estado por Operador en el MVP.
+no_persistidos:
+  - causa: stock_insuficiente
+    resultado_http: 409
+  - causa: pago_rechazado
+    resultado_http: 422
+notas:
+  - "Un pedido que falla por stock o pago no se persiste como 'confirmado'."
+  - "Compensacion de stock reservado ante fallo de pago: pendiente (RI02)."

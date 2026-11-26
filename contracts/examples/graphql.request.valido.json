@@ -1,0 +1,1 @@
+{"query":"{ productos { id nombre } misPedidos { id estado } }"}

@@ -1,0 +1,1 @@
+{"type":"https://example.invalid/problems/no-autenticado","title":"Autenticacion requerida","status":401,"detail":"La sesion no es valida o expiro."}

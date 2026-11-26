@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/pedido.schema.json",
+  "title": "Pedido",
+  "description": "Representacion de un pedido persistido, visible solo para su titular. No incluye el identificador de otros usuarios.",
+  "type": "object",
+  "required": ["id", "estado", "items", "creadoEn"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^ped_[A-Za-z0-9]{8,32}$" },
+    "estado": {
+      "description": "En el MVP solo existe 'confirmado' (pedido con stock reservado y pago aprobado). Un pedido sin stock o con pago rechazado no se persiste como confirmado.",
+      "type": "string",
+      "enum": ["confirmado"]
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["productoId", "cantidad"],
+        "additionalProperties": false,
+        "properties": {
+          "productoId": { "type": "string" },
+          "cantidad": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "creadoEn": { "type": "string", "format": "date-time" }
+  }
+}

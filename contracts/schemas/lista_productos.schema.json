@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/lista_productos.schema.json",
+  "title": "ListaProductos",
+  "type": "object",
+  "required": ["productos"],
+  "additionalProperties": false,
+  "properties": {
+    "productos": {
+      "description": "Lista vacia es un resultado valido (sin productos publicados); un error no se representa como lista vacia.",
+      "type": "array",
+      "items": { "$ref": "producto.schema.json" }
+    }
+  }
+}

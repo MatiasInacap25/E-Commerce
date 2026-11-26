@@ -1,0 +1,1 @@
+{"data":{"productos":[{"id":"prod_001","nombre":"Producto de prueba"}],"misPedidos":null},"errors":[{"message":"Pedidos no disponibles temporalmente","path":["misPedidos"],"extensions":{"code":"DEPENDENCIA_NO_DISPONIBLE"}}]}

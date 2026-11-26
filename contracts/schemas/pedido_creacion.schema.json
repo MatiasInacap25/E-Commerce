@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/pedido_creacion.schema.json",
+  "title": "PedidoCreacion",
+  "description": "Cuerpo de POST /pedidos. Solo contiene lo que controla el consumidor. El titular, el id, el estado y la fecha los determina el servidor; el titular sale del contexto de identidad, nunca del cuerpo. Limites de referencia pendientes de validacion de negocio (PD04).",
+  "type": "object",
+  "required": ["items", "metodoPago"],
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["productoId", "cantidad"],
+        "additionalProperties": false,
+        "properties": {
+          "productoId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$" },
+          "cantidad": { "type": "integer", "minimum": 1, "maximum": 99 }
+        }
+      }
+    },
+    "metodoPago": {
+      "description": "En el MVP el pago es un doble de prueba (DP01, EX03); no se transmiten datos de tarjeta.",
+      "type": "string",
+      "enum": ["simulado"]
+    }
+  }
+}

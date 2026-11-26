@@ -1,0 +1,27 @@
+# Indice de ejemplos de contrato (cap. 10.9). `esperado` indica si el esquema debe aceptar o rechazar el ejemplo.
+# `op` y `estado` documentan a que operacion/respuesta HTTP corresponde el ejemplo.
+ejemplos:
+  - {archivo: pedido_creacion.valido.json, esquema: pedido_creacion, esperado: valido, op: registrarPedido, estado: request}
+  - {archivo: pedido_creacion.invalido_sin_items.json, esquema: pedido_creacion, esperado: invalido, op: registrarPedido, estado: request}
+  - {archivo: pedido_creacion.invalido_cantidad_cero.json, esquema: pedido_creacion, esperado: invalido, op: registrarPedido, estado: request}
+  - {archivo: pedido_creacion.invalido_titular_en_cuerpo.json, esquema: pedido_creacion, esperado: invalido, op: registrarPedido, estado: request}
+  - {archivo: pedido_creacion.invalido_metodo_pago_tarjeta.json, esquema: pedido_creacion, esperado: invalido, op: registrarPedido, estado: request}
+  - {archivo: pedido.respuesta.json, esquema: pedido, esperado: valido, op: registrarPedido, estado: "201"}
+  - {archivo: pedido.respuesta.json, esquema: pedido, esperado: valido, op: obtenerPedido, estado: "200"}
+  - {archivo: pedido.invalido_estado_desconocido.json, esquema: pedido, esperado: invalido, op: obtenerPedido, estado: "200"}
+  - {archivo: productos.respuesta.json, esquema: lista_productos, esperado: valido, op: listarProductos, estado: "200"}
+  - {archivo: productos.respuesta_vacia.json, esquema: lista_productos, esperado: valido, op: listarProductos, estado: "200"}
+  - {archivo: productos.invalido_precio_negativo.json, esquema: lista_productos, esperado: invalido, op: listarProductos, estado: "200"}
+  - {archivo: problem.entrada-invalida.json, esquema: problem, esperado: valido, op: registrarPedido, estado: "400"}
+  - {archivo: problem.no-autenticado.json, esquema: problem, esperado: valido, op: obtenerPedido, estado: "401"}
+  - {archivo: problem.no-encontrado.json, esquema: problem, esperado: valido, op: obtenerPedido, estado: "404"}
+  - {archivo: problem.stock-insuficiente.json, esquema: problem, esperado: valido, op: registrarPedido, estado: "409"}
+  - {archivo: problem.pago-rechazado.json, esquema: problem, esperado: valido, op: registrarPedido, estado: "422"}
+  - {archivo: problem.servicio-no-disponible.json, esquema: problem, esperado: valido, op: listarProductos, estado: "503"}
+  - {archivo: problem.invalido_con_traza.json, esquema: problem, esperado: invalido, op: registrarPedido, estado: "503"}
+  - {archivo: graphql.request.valido.json, esquema: graphql_request, esperado: valido, op: consultaAgregada, estado: request}
+  - {archivo: graphql.request.invalido_sin_query.json, esquema: graphql_request, esperado: invalido, op: consultaAgregada, estado: request}
+  - {archivo: graphql.response.completa.json, esquema: graphql_response, esperado: valido, op: consultaAgregada, estado: "200"}
+  - {archivo: graphql.response.parcial.json, esquema: graphql_response, esperado: valido, op: consultaAgregada, estado: "200"}
+  - {archivo: graphql.response.limite.json, esquema: graphql_response, esperado: valido, op: consultaAgregada, estado: "400"}
+  - {archivo: graphql.response.invalido_vacia.json, esquema: graphql_response, esperado: invalido, op: consultaAgregada, estado: "200"}

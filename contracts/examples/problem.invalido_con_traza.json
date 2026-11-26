@@ -1,0 +1,1 @@
+{"type":"https://example.invalid/problems/error-interno","title":"Error interno","status":500,"stackTrace":"at Orders.save(db.js:42)","sql":"SELECT * FROM pedidos"}
