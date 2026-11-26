@@ -221,6 +221,27 @@ workspace "ECOM" "Plataforma Comercial - MVP" {
         sistema.orders.inventoryAdapter -> sistema.inventory "Invoca contrato de inventario" "HTTPS/JSON"
         sistema.orders.paymentAdapter -> sistema.payments "Invoca contrato de pagos" "HTTPS/JSON"
         sistema.orders.ordersRepo -> sistema.dbOrders "Lee y escribe pedidos y claves" "Acceso a datos"
+
+        // Cap. 8: respuestas explicitas que se desean seguir en escenarios dinamicos.
+        // Son relaciones de comunicacion: no representan aprobacion de pruebas.
+        sistema.dbInventory -> sistema.inventory "Devuelve resultados de consulta" "Acceso a datos"
+        sistema.inventory -> sistema.apiGateway "Responde consultas de inventario" "HTTPS/JSON"
+        sistema.apiGateway -> sistema.frontend "Devuelve respuestas y errores controlados" "HTTPS"
+        sistema.frontend -> visitante "Presenta resultados de consulta" "Interfaz web"
+        sistema.frontend -> cliente "Presenta resultados y errores de las operaciones" "Interfaz web"
+        sistema.dbOrders -> sistema.orders "Devuelve estado de pedidos y operaciones" "Acceso a datos"
+        sistema.orders -> sistema.apiGateway "Responde operaciones y consultas de pedidos" "HTTPS/JSON"
+        sistema.authService -> sistema.apiGateway "Responde comprobaciones de identidad" "HTTPS/JSON"
+        sistema.inventory -> sistema.orders "Responde consultas de disponibilidad" "HTTPS/JSON"
+        sistema.payments -> sistema.orders "Responde resultado de operaciones de pago" "HTTPS/JSON"
+        sistema.graphqlGateway -> sistema.apiGateway "Devuelve resultado agregado o error" "HTTPS/GraphQL"
+        sistema.inventory -> sistema.graphqlGateway "Devuelve productos y disponibilidad" "HTTPS/JSON"
+        sistema.orders -> sistema.graphqlGateway "Devuelve datos autorizados de pedidos" "HTTPS/JSON"
+        sistema.graphqlGateway.queryValidator -> sistema.graphqlGateway.graphqlEndpoint "Reporta rechazo de consulta invalida"
+        sistema.graphqlGateway.graphqlEndpoint -> sistema.apiGateway "Responde error GraphQL de validacion" "HTTPS/GraphQL"
+        sistema.orders.ordersRepo -> sistema.orders.idempotency "Devuelve resultado de operacion previamente registrada"
+        sistema.orders.idempotency -> sistema.orders.ordersApi "Devuelve resultado existente sin procesar de nuevo"
+        sistema.orders.ordersApi -> sistema.apiGateway "Devuelve respuesta controlada de pedidos" "HTTPS/JSON"
     }
 
     views {
@@ -271,6 +292,166 @@ workspace "ECOM" "Plataforma Comercial - MVP" {
         component sistema.orders "C3_Orders" "Autorizacion, idempotencia, logica y persistencia de pedidos." {
             title "C3 - orders"
             include *
+            autoLayout lr
+        }
+
+        // ================================================
+        // Cap. 8: vistas dinamicas de los vertical slices
+        // ================================================
+
+        dynamic sistema "D_F01_Exito" "VS01: lectura E2E desde el navegador hasta inventario y regreso." {
+            title "F01 - Consulta de catalogo: exito"
+            1: visitante -> sistema.frontend "Abre el catalogo"
+            2: sistema.frontend -> sistema.apiGateway "GET /productos con traceId ficticio" "HTTPS"
+            3: sistema.apiGateway -> sistema.inventory "Consulta el catalogo" "HTTPS/JSON"
+            4: sistema.inventory -> sistema.dbInventory "Busca productos publicados" "Acceso a datos"
+            5: sistema.dbInventory -> sistema.inventory "Devuelve registros de prueba" "Acceso a datos"
+            6: sistema.inventory -> sistema.apiGateway "Responde productos disponibles" "HTTPS/JSON"
+            7: sistema.apiGateway -> sistema.frontend "Devuelve listado y estado" "HTTPS"
+            8: sistema.frontend -> visitante "Presenta productos o estado sin resultados" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema "D_F01_Recuperacion" "VS01: indisponibilidad de inventario, mensaje comprensible y nuevo intento tras restauracion." {
+            title "F01 - Fallo controlado y recuperacion"
+            1: visitante -> sistema.frontend "Abre catalogo"
+            2: sistema.frontend -> sistema.apiGateway "GET /productos" "HTTPS"
+            3: sistema.apiGateway -> sistema.inventory "Consulta catalogo; dependencia no responde" "HTTPS/JSON"
+            4: sistema.apiGateway -> sistema.frontend "Timeout detectado: error controlado" "HTTPS"
+            5: sistema.frontend -> visitante "Muestra error sin presentar datos falsos" "Interfaz web"
+            6: visitante -> sistema.frontend "Reintenta tras restaurar la dependencia"
+            7: sistema.frontend -> sistema.apiGateway "Reintenta GET /productos" "HTTPS"
+            8: sistema.apiGateway -> sistema.inventory "Consulta catalogo recuperado" "HTTPS/JSON"
+            9: sistema.inventory -> sistema.dbInventory "Busca productos publicados" "Acceso a datos"
+            10: sistema.dbInventory -> sistema.inventory "Devuelve productos" "Acceso a datos"
+            11: sistema.inventory -> sistema.apiGateway "Responde listado" "HTTPS/JSON"
+            12: sistema.apiGateway -> sistema.frontend "Devuelve listado" "HTTPS"
+            13: sistema.frontend -> visitante "Muestra productos recuperados" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema "D_F02_Exito" "VS02: cambio de estado con validacion de identidad, dependencias, persistencia y respuesta." {
+            title "F02 - Registro de pedido: exito"
+            1: cliente -> sistema.frontend "Confirma pedido ficticio"
+            2: sistema.frontend -> sistema.apiGateway "POST /pedidos; clave de idempotencia" "HTTPS"
+            3: sistema.apiGateway -> sistema.authService "Verifica identidad de sesion" "HTTPS/JSON"
+            4: sistema.authService -> sistema.apiGateway "Confirma identidad valida" "HTTPS/JSON"
+            5: sistema.apiGateway -> sistema.orders "Solicita registrar pedido" "HTTPS/JSON"
+            6: sistema.orders -> sistema.inventory "Verifica o reserva stock segun contrato" "HTTPS/JSON"
+            7: sistema.inventory -> sistema.orders "Comunica resultado de stock" "HTTPS/JSON"
+            8: sistema.orders -> sistema.payments "Procesa pago (simulado en el MVP)" "HTTPS/JSON"
+            9: sistema.payments -> sistema.orders "Comunica resultado de pago" "HTTPS/JSON"
+            10: sistema.orders -> sistema.dbOrders "Persiste pedido, estado y clave" "Acceso a datos"
+            11: sistema.dbOrders -> sistema.orders "Confirma escritura verificada" "Acceso a datos"
+            12: sistema.orders -> sistema.apiGateway "Devuelve identificador y estado" "HTTPS/JSON"
+            13: sistema.apiGateway -> sistema.frontend "Responde operacion" "HTTPS"
+            14: sistema.frontend -> cliente "Muestra resultado verificable" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema "D_F02_Reintento" "VS02: segunda ejecucion con la misma clave; devuelve el resultado existente." {
+            title "F02 - Reintento de pedido: sin duplicacion"
+            1: cliente -> sistema.frontend "Reintenta el mismo pedido tras respuesta incierta"
+            2: sistema.frontend -> sistema.apiGateway "POST /pedidos con la misma clave" "HTTPS"
+            3: sistema.apiGateway -> sistema.orders "Remite solicitud repetida" "HTTPS/JSON"
+            4: sistema.orders -> sistema.dbOrders "Consulta clave y resultado previo" "Acceso a datos"
+            5: sistema.dbOrders -> sistema.orders "Devuelve pedido ya registrado" "Acceso a datos"
+            6: sistema.orders -> sistema.apiGateway "Reutiliza resultado: no crea segundo pedido" "HTTPS/JSON"
+            7: sistema.apiGateway -> sistema.frontend "Devuelve identificador previo" "HTTPS"
+            8: sistema.frontend -> cliente "Muestra pedido existente" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema.orders "D_F02_Idempotencia_C3" "VS02: detalle de una solicitud repetida al interior del servicio orders." {
+            title "F02 - Idempotencia: componentes internos"
+            1: sistema.apiGateway -> sistema.orders.ordersApi "Entrega POST repetido y clave" "HTTPS/JSON"
+            2: sistema.orders.ordersApi -> sistema.orders.accessPolicy "Verifica rol y permisos"
+            3: sistema.orders.accessPolicy -> sistema.orders.idempotency "Permite escritura autorizada"
+            4: sistema.orders.idempotency -> sistema.orders.ordersRepo "Busca clave y huella de operacion"
+            5: sistema.orders.ordersRepo -> sistema.dbOrders "Consulta operacion ya persistida" "Acceso a datos"
+            6: sistema.orders.ordersRepo -> sistema.orders.idempotency "Entrega resultado existente"
+            7: sistema.orders.idempotency -> sistema.orders.ordersApi "Retorna resultado sin ejecutar el workflow"
+            8: sistema.orders.ordersApi -> sistema.apiGateway "Devuelve mismo pedido, sin duplicar" "HTTPS/JSON"
+            autoLayout lr
+        }
+
+        dynamic sistema "D_F03_Propio" "VS03: lectura autorizada con identidad vigente y comprobacion de datos." {
+            title "F03 - Consulta protegida: pedido propio"
+            1: cliente -> sistema.frontend "Abre un pedido propio"
+            2: sistema.frontend -> sistema.apiGateway "GET /pedidos/id" "HTTPS"
+            3: sistema.apiGateway -> sistema.authService "Comprueba sesion" "HTTPS/JSON"
+            4: sistema.authService -> sistema.apiGateway "Sesion valida" "HTTPS/JSON"
+            5: sistema.apiGateway -> sistema.orders "Solicita pedido con contexto de usuario" "HTTPS/JSON"
+            6: sistema.orders -> sistema.dbOrders "Consulta pedido filtrado por titular" "Acceso a datos"
+            7: sistema.dbOrders -> sistema.orders "Devuelve pedido del titular" "Acceso a datos"
+            8: sistema.orders -> sistema.apiGateway "Responde datos autorizados" "HTTPS/JSON"
+            9: sistema.apiGateway -> sistema.frontend "Devuelve pedido" "HTTPS"
+            10: sistema.frontend -> cliente "Muestra identificador y estado" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema "D_F03_Ajeno" "VS03: prueba negativa de autorizacion por pertenencia del recurso." {
+            title "F03 - Consulta protegida: recurso ajeno"
+            1: cliente -> sistema.frontend "Intenta abrir pedido de otro cliente"
+            2: sistema.frontend -> sistema.apiGateway "GET /pedidos/idAjeno" "HTTPS"
+            3: sistema.apiGateway -> sistema.authService "Comprueba sesion" "HTTPS/JSON"
+            4: sistema.authService -> sistema.apiGateway "Sesion valida (no implica acceso al pedido)" "HTTPS/JSON"
+            5: sistema.apiGateway -> sistema.orders "Consulta recurso usando identidad" "HTTPS/JSON"
+            6: sistema.orders -> sistema.dbOrders "Consulta con filtro por titular" "Acceso a datos"
+            7: sistema.dbOrders -> sistema.orders "No encuentra recurso autorizado" "Acceso a datos"
+            8: sistema.orders -> sistema.apiGateway "Rechaza o no revela recurso ajeno" "HTTPS/JSON"
+            9: sistema.apiGateway -> sistema.frontend "Entrega error conforme al contrato" "HTTPS"
+            10: sistema.frontend -> cliente "Muestra rechazo sin datos ajenos" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema "D_F03_Expirada" "VS03: el gateway rechaza la solicitud antes de acceder al servicio protegido." {
+            title "F03 - Sesion expirada: rechazo temprano"
+            1: cliente -> sistema.frontend "Intenta consultar pedido con sesion expirada"
+            2: sistema.frontend -> sistema.apiGateway "GET /pedidos/id con sesion expirada" "HTTPS"
+            3: sistema.apiGateway -> sistema.authService "Verifica sesion" "HTTPS/JSON"
+            4: sistema.authService -> sistema.apiGateway "Identidad no valida: sesion expirada" "HTTPS/JSON"
+            5: sistema.apiGateway -> sistema.frontend "Responde rechazo de autenticacion" "HTTPS"
+            6: sistema.frontend -> cliente "Solicita nueva autenticacion sin mostrar pedido" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema "D_F04_GraphQL_Exito" "VS04: la pantalla presenta informacion combinada de pedidos y productos." {
+            title "F04 - GraphQL: agregacion exitosa"
+            1: cliente -> sistema.frontend "Abre vista combinada de pedidos y productos"
+            2: sistema.frontend -> sistema.apiGateway "POST /graphql con consulta permitida" "HTTPS"
+            3: sistema.apiGateway -> sistema.graphqlGateway "Entrega consulta y contexto de acceso" "HTTPS/GraphQL"
+            4: sistema.graphqlGateway -> sistema.inventory "Consulta productos y disponibilidad" "HTTPS/JSON"
+            4: sistema.graphqlGateway -> sistema.orders "Consulta pedidos autorizados" "HTTPS/JSON"
+            5: sistema.inventory -> sistema.graphqlGateway "Devuelve datos de catalogo" "HTTPS/JSON"
+            5: sistema.orders -> sistema.graphqlGateway "Devuelve pedidos permitidos" "HTTPS/JSON"
+            6: sistema.graphqlGateway -> sistema.apiGateway "Compone respuesta agregada" "HTTPS/GraphQL"
+            7: sistema.apiGateway -> sistema.frontend "Entrega resultado autorizado" "HTTPS"
+            8: sistema.frontend -> cliente "Muestra datos agregados desde dos servicios" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema "D_F04_GraphQL_Parcial" "VS04: no se presenta una respuesta parcial como informacion completa." {
+            title "F04 - GraphQL: dependencia fallida"
+            1: cliente -> sistema.frontend "Consulta vista agregada"
+            2: sistema.frontend -> sistema.apiGateway "POST /graphql" "HTTPS"
+            3: sistema.apiGateway -> sistema.graphqlGateway "Remite consulta permitida" "HTTPS/GraphQL"
+            4: sistema.graphqlGateway -> sistema.inventory "Consulta catalogo" "HTTPS/JSON"
+            4: sistema.graphqlGateway -> sistema.orders "Consulta pedidos (se induce fallo)" "HTTPS/JSON"
+            5: sistema.inventory -> sistema.graphqlGateway "Devuelve catalogo" "HTTPS/JSON"
+            5: sistema.orders -> sistema.graphqlGateway "Devuelve error controlado" "HTTPS/JSON"
+            6: sistema.graphqlGateway -> sistema.apiGateway "Entrega error o respuesta parcial identificada" "HTTPS/GraphQL"
+            7: sistema.apiGateway -> sistema.frontend "Transmite estado de error" "HTTPS"
+            8: sistema.frontend -> cliente "Informa resultado incompleto o falla" "Interfaz web"
+            autoLayout lr
+        }
+
+        dynamic sistema.graphqlGateway "D_F04_GraphQL_Limite_C3" "VS04: rechazo antes de ejecutar resolvers o consultar servicios privados." {
+            title "F04 - GraphQL: consulta excede limite"
+            1: sistema.apiGateway -> sistema.graphqlGateway.graphqlEndpoint "Envia consulta que supera el limite" "HTTPS/GraphQL"
+            2: sistema.graphqlGateway.graphqlEndpoint -> sistema.graphqlGateway.queryValidator "Calcula limite configurado"
+            3: sistema.graphqlGateway.queryValidator -> sistema.graphqlGateway.graphqlEndpoint "Rechaza consulta excesiva"
+            4: sistema.graphqlGateway.graphqlEndpoint -> sistema.apiGateway "Devuelve error sin llamar a resolvers" "HTTPS/GraphQL"
             autoLayout lr
         }
 
