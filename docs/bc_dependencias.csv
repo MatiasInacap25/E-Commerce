@@ -1,0 +1,10 @@
+bc,depende_de,tipo
+BC01,BC02,ejecucion
+BC02,BC03,contrato
+BC03,,
+BC04,,
+BC05,BC02;BC04;BC07;BC08,ejecucion
+BC06,BC02;BC05;BC08,ejecucion
+BC07,,
+BC08,,
+BC09,BC02;BC04;BC06,ejecucion
