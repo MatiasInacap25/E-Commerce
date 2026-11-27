@@ -1,0 +1,5 @@
+run,etiqueta,fecha_utc,commit,arbol_con_cambios,python,verificacion,comando,codigo_salida,resumen
+RUN001,cap14-previo,2026-11-27T00:03:48Z,151c7c3,si,3.13.18,lint_dsl,python tools/lint_dsl.py architecture/workspace.dsl,0,OK
+RUN002,cap14-previo,2026-11-27T00:03:48Z,151c7c3,si,3.13.18,trazabilidad,python tools/check_traceability.py,0,OK
+RUN003,cap14-previo,2026-11-27T00:03:48Z,151c7c3,si,3.13.18,paquetes,python tools/check_packages.py,0,OK
+RUN004,cap14-previo,2026-11-27T00:03:49Z,151c7c3,si,3.13.18,pytest,python -m pytest -q --junitxml=/tmp/junit.xml,0,57 passed in 0.59s
