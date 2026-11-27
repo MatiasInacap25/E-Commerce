@@ -13,6 +13,7 @@ REG, MAT = EV / 'registro_ejecuciones.csv', EV / 'matriz_pruebas.csv'
 CHECKS = [('lint_dsl', 'python tools/lint_dsl.py architecture/workspace.dsl'),
           ('trazabilidad', 'python tools/check_traceability.py'),
           ('paquetes', 'python tools/check_packages.py'),
+          ('smoke_http', 'python tools/smoke.py'),
           ('pytest', 'python -m pytest -q --junitxml=/tmp/junit.xml')]
 P_MAP = {f'P{n:02d}': f'test_P{n:02d}' for n in range(1, 11)}
 
