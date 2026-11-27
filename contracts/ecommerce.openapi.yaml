@@ -66,6 +66,12 @@ paths:
           $ref: '#/components/responses/EntradaInvalida'
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Rol insuficiente para la operacion (solo `cliente`). Cambio CH-01 / DP-02.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './schemas/problem.schema.json'
         '409':
           description: Stock insuficiente; no se crea pedido confirmado.
           content:
@@ -105,6 +111,12 @@ paths:
                 $ref: './schemas/pedido.schema.json'
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Rol insuficiente para la operacion (solo `cliente`). Cambio CH-01 / DP-02.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './schemas/problem.schema.json'
         '404':
           description: Pedido inexistente o no accesible para el titular (indistinguible).
           content:
@@ -144,6 +156,12 @@ paths:
                 $ref: './schemas/graphql_response.schema.json'
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Rol insuficiente para la operacion (solo `cliente`). Cambio CH-01 / DP-02.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './schemas/problem.schema.json'
         '503':
           $ref: '#/components/responses/ServicioNoDisponible'
 components:

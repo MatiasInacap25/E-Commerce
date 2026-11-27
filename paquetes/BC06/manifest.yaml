@@ -1,0 +1,24 @@
+esquema_paquete: '1.0'
+id: BC06
+nombre: "Consulta protegida de pedidos"
+version: 0.1.0-preparacion
+estado: preparado_con_supuestos   # depende de las decisiones DP-01..DP-07 (docs/decisiones-provisionales.md), pendientes de aprobacion humana
+slice_prioritario: VS03
+origen:
+  c4: architecture/workspace.dsl
+  contrato: contracts/ecommerce.openapi.yaml
+  operaciones: [OP03]
+  trazabilidad: docs/trazabilidad.csv
+dependencias: [BC02, BC05, BC08]
+no_incluye: [login por HTTP, pasarela de pago real, cambios de estado por operador, notificaciones]
+rutas_editables: [src/ecommerce/orders.py, tests/]
+cambio_prohibido_sin_aprobacion: [contratos, esquemas, ADR, modelo C4, politica de acceso]
+pruebas_previstas: [P06, P07, P08]
+criterios_entrada:
+  - {id: CE01, descripcion: "Contrato versionado y coherente", estado: preparado}
+  - {id: CE02, descripcion: "Contexto de identidad confiable acordado", estado: preparado_con_supuestos, fuente: DP-01}
+  - {id: CE03, descripcion: "Estados y persistencia definidos", estado: preparado_con_supuestos, fuente: DP-03/DP-05}
+  - {id: CE04, descripcion: "Escenarios y fixtures sinteticos disponibles", estado: preparado, fuente: features/ y fixtures/}
+  - {id: CE05, descripcion: "Rutas y permisos del agente delimitados", estado: preparado, fuente: entorno/politica_agente.md}
+  - {id: CE06, descripcion: "ADR/spikes con pertinencia documental", estado: pendiente, fuente: PD01/PD02 (sin registros reales)}
+condicion_de_entrega: "Codigo revisado por un humano, pruebas del bloque ejecutadas y evidencia registrada. Aprueba: Matias."

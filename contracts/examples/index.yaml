@@ -25,3 +25,4 @@ ejemplos:
   - {archivo: graphql.response.parcial.json, esquema: graphql_response, esperado: valido, op: consultaAgregada, estado: "200"}
   - {archivo: graphql.response.limite.json, esquema: graphql_response, esperado: valido, op: consultaAgregada, estado: "400"}
   - {archivo: graphql.response.invalido_vacia.json, esquema: graphql_response, esperado: invalido, op: consultaAgregada, estado: "200"}
+  - {archivo: problem.rol-insuficiente.json, esquema: problem, esperado: valido, op: registrarPedido, estado: "403"}

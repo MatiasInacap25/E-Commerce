@@ -1,0 +1,13 @@
+{
+  "productos": [
+    {"id": "prod_001", "nombre": "Cuaderno de prueba", "precio": 1990, "stock": 20},
+    {"id": "prod_002", "nombre": "Lapiz de prueba", "precio": 490, "stock": 5},
+    {"id": "prod_caro", "nombre": "Articulo costoso de prueba", "precio": 600000, "stock": 3}
+  ],
+  "usuarios": [
+    {"id": "cliente_a", "rol": "cliente"},
+    {"id": "cliente_b", "rol": "cliente"},
+    {"id": "operador_1", "rol": "operador"}
+  ],
+  "_nota": "Datos ficticios. Las sesiones se emiten en tiempo de prueba; no hay credenciales en el repositorio."
+}

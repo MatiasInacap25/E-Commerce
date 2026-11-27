@@ -151,7 +151,10 @@ def test_registrar_pedido_exige_clave_de_idempotencia():
 
 def test_pedido_ajeno_e_inexistente_indistinguibles():
     responses = OPENAPI['paths']['/pedidos/{id}']['get']['responses']
-    assert '403' not in responses and '404' in responses
+    assert '404' in responses
+    # DP-02: 403 existe solo por rol insuficiente, nunca por pertenencia del recurso.
+    assert 'Rol insuficiente' in responses['403']['description']
+    assert 'indistinguible' in responses['404']['description']
 
 
 def test_seguridad_declarada_como_propuesta():

@@ -1,11 +1,12 @@
 """
 Esquema GraphQL propuesto para VS04 (solo lectura). Borrador: sin aprobar.
 La politica de acceso por campo debe garantizar que `misPedidos` devuelva solo pedidos
-del titular del contexto de identidad. Limite de complejidad: pendiente de SP03 (RI05).
+del titular del contexto de identidad. Limite de profundidad 4 (DP-04, valor de referencia sin spike).
+Las listas son nulables (CH-02): un fallo de dependencia produce data parcial + errors.
 """
 type Query {
-  productos: [Producto!]!
-  misPedidos: [Pedido!]!
+  productos: [Producto!]
+  misPedidos: [Pedido!]
 }
 
 type Producto {
