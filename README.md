@@ -35,3 +35,16 @@ El linter del DSL es una verificación propia y **no sustituye** a Structurizr: 
 ## Convención de identificadores
 
 `ADR` decisión · `SP` spike · `EV` evidencia · `RI` incertidumbre residual · `CAP` capacidad · `F` flujo · `CA` criterio de aceptación · `NFR` calidad · `EX` exclusión · `DP` dependencia · `VS` vertical slice · `INC` incremento · `EN` habilitador · `BC` bloque constructivo · `OP` operación · `P` prueba.
+
+## Capítulos 11–18 (construcción, validación y cierre)
+| Cap. | Contenido | Ubicación |
+|---|---|---|
+| 11–12 | Paquetes por BC, escenarios, entorno, política del agente | `paquetes/`, `features/`, `fixtures/`, `entorno/`, `docs/decisiones-provisionales.md` |
+| 13–15 | MVP (monolito modular, ADR07), pruebas P01–P10 | `src/ecommerce/`, `tests/e2e/`, `docs/cap13…15` |
+| 16 | Ensamblaje, runbook, humo HTTP | `docs/cap16-ensamblaje.md`, `tools/smoke.py` |
+| 17 | Validación con RUN reales | `docs/cap17-validacion.md`, `docs/evidencia/` |
+| 18 | Cierre | `docs/cap18-cierre.md`, `docs/cierre/` |
+
+**Estado honesto: Parcial.** Nada está "Demostrado": faltan aprobación humana de `docs/decisiones-provisionales.md`, interfaz, login, mediciones NFR y revisión de código.
+
+Verificación completa: `python tools/registrar_ejecucion.py <etiqueta>` (lint, trazabilidad, paquetes, humo HTTP, pytest) y registra RUN.

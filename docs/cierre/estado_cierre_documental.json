@@ -1,0 +1,16 @@
+{
+  "fecha": "2026-11-26",
+  "pruebas_P": {
+    "total": 10,
+    "aprobadas": 10
+  },
+  "runs_registrados": 13,
+  "runs_con_fallo": 0,
+  "criterios_por_estado": {
+    "Parcial": 6,
+    "No demostrado": 3
+  },
+  "demostrado": 0,
+  "revision_humana_bc": "0/9",
+  "declaracion": "No se declara MVP demostrado. Estado global: Parcial (API, proceso unico, dobles)."
+}

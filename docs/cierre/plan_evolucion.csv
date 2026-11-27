@@ -1,0 +1,9 @@
+id,accion,motivo,prioridad,depende_de
+EV01,Aprobar o rechazar DP-01..DP-07 y CH-01/CH-02,desbloquear estado Demostrado,Alta,decision humana
+EV02,Registrar ADR y spikes reales (PD01/PD02),CE06 pendiente en todos los paquetes,Alta,DecidArch
+EV03,Construir BC01 (interfaz minima),CA01-CA03 a nivel usuario,Media,EV01
+EV04,Separar contenedores segun C2 y repetir regresion,ADR07 es una desviacion,Media,EV01
+EV05,Agregar login real y pruebas de seguridad,DP-01 excluye login,Alta,EV01
+EV06,Definir y medir NFR01-NFR05,sin mediciones,Media,PD05
+EV07,Revision humana de codigo de los 9 BC,ninguna realizada,Alta,EV01
+EV08,Agregar CI (lint+pytest+smoke),sin automatizacion,Baja,-

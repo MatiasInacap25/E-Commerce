@@ -7,3 +7,8 @@ RUN005,cap14,2026-11-27T00:04:24Z,321daf2,no,3.13.18,lint_dsl,python tools/lint_
 RUN006,cap14,2026-11-27T00:04:24Z,321daf2,no,3.13.18,trazabilidad,python tools/check_traceability.py,0,OK
 RUN007,cap14,2026-11-27T00:04:24Z,321daf2,no,3.13.18,paquetes,python tools/check_packages.py,0,OK
 RUN008,cap14,2026-11-27T00:04:25Z,321daf2,no,3.13.18,pytest,python -m pytest -q --junitxml=/tmp/junit.xml,0,57 passed in 0.68s
+RUN009,cap17,2026-11-27T00:05:06Z,accb7e2,si,3.13.18,lint_dsl,python tools/lint_dsl.py architecture/workspace.dsl,0,OK
+RUN010,cap17,2026-11-27T00:05:06Z,accb7e2,si,3.13.18,trazabilidad,python tools/check_traceability.py,0,OK
+RUN011,cap17,2026-11-27T00:05:06Z,accb7e2,si,3.13.18,paquetes,python tools/check_packages.py,0,OK
+RUN012,cap17,2026-11-27T00:05:07Z,accb7e2,si,3.13.18,smoke_http,python tools/smoke.py,0,SMOKE OK
+RUN013,cap17,2026-11-27T00:05:08Z,accb7e2,si,3.13.18,pytest,python -m pytest -q --junitxml=/tmp/junit.xml,0,57 passed in 0.50s

@@ -1,0 +1,10 @@
+criterio,estado_final,evidencia,limite,aprobacion_humana
+CA01,Parcial,P01;P02;smoke F01,sin interfaz BC01; sin red entre servicios,pendiente
+CA02,Parcial,P03;P04;smoke F02,pago simulado; reglas DP-05/DP-07 provisionales,pendiente
+CA03,Parcial,P05;P05b,sin prueba de concurrencia real,pendiente
+CA04,Parcial,P06;smoke F03,depende de DP-01/DP-02,pendiente
+CA05,Parcial,P07;P08,sin login ni pruebas de seguridad externas,pendiente
+CAP04 GraphQL,Parcial,P09;P10;smoke F04,limite de profundidad sin spike (RI05),pendiente
+NFR01-NFR04,No demostrado,ninguna medicion,sin pruebas de rendimiento,pendiente
+NFR05,No demostrado,ninguna,PD05 sin definicion,pendiente
+Interfaz minima (BC01),No demostrado,ninguna,no construida,pendiente
